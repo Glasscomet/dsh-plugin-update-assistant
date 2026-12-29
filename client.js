@@ -59,6 +59,18 @@ window.__ModuleLoader__.load({
         batchAllFailedPending: '更新失败：{failed} 个插件均未能更新。{name} 的新版本需要批准构建脚本',
         batchEmpty: '没有可更新的插件',
         reasonUnknown: '未知错误',
+        tabLabel: '插件更新',
+        tabTitle: '插件更新',
+        tabSubtitle: '检查并更新从 npm 安装的第三方插件；更新由 DSH 内置插件管理器执行。',
+        openPlugin: '打开 {name} 的详情',
+        rowAvailable: '可更新到 {version}',
+        rowCurrent: '已是最新版本',
+        rowNoCompatible: '没有兼容当前 DSH 的更新',
+        rowUpdated: '已更新到 {version}',
+        rowRestartPending: '已更新到 {version}，重启 DSH 后生效',
+        rowCheckFailed: '检查失败：{reason}',
+        rowFailed: '更新失败：{reason}',
+        rowPendingBuilds: '需要批准构建脚本，请在插件详情中手动处理',
       },
       en: {
         checkingStart: 'Checking for updates…',
@@ -106,6 +118,18 @@ window.__ModuleLoader__.load({
         batchAllFailedPending: 'Update failed: none of the {failed} plugins could be updated. The new version of {name} needs build-script approval',
         batchEmpty: 'There are no plugins to update',
         reasonUnknown: 'Unknown error',
+        tabLabel: 'Plugin updates',
+        tabTitle: 'Plugin updates',
+        tabSubtitle: 'Check for and update third-party plugins installed from npm. DSH’s built-in plugin manager performs each update.',
+        openPlugin: 'Open details for {name}',
+        rowAvailable: 'Update to {version} available',
+        rowCurrent: 'Up to date',
+        rowNoCompatible: 'No update compatible with this DSH version',
+        rowUpdated: 'Updated to {version}',
+        rowRestartPending: 'Updated to {version}. Restart DSH to apply it',
+        rowCheckFailed: 'Check failed: {reason}',
+        rowFailed: 'Update failed: {reason}',
+        rowPendingBuilds: 'Build-script approval required; update it from the plugin details page',
       },
     }
 
@@ -211,44 +235,50 @@ window.__ModuleLoader__.load({
         if (state.notice && state.notice.id === id) publish({ notice: null })
       }
 
-      function revealUpdatablePlugins() {
+      function findUpdateButton(name) {
+        if (typeof document === 'undefined') return null
+        for (const button of document.querySelectorAll('[data-dsh-update-assistant-action="update-one"]')) {
+          if (button.getAttribute('data-package') === name) return button
+        }
+        return null
+      }
+
+      function focusUpdateButton(name) {
         if (typeof document === 'undefined' || typeof requestAnimationFrame !== 'function') return
         let frames = 0
         const locate = () => {
           if (disposed) return
-          const names = new Set(Object.values(state.entries).filter(entry => entry.status === 'available').map(entry => entry.name))
-          let target
-          for (const card of document.querySelectorAll('[data-plugin-package]')) {
-            if (names.has(card.getAttribute('data-plugin-package'))) { target = card; break }
-          }
+          const target = findUpdateButton(name)
           if (!target) {
-            if (frames++ < 45) requestAnimationFrame(locate)
+            if (frames++ < 60) requestAnimationFrame(locate)
             return
           }
           const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
           target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' })
           let focusAttempts = 0
-          const focusUpdate = () => {
+          const focus = () => {
             if (disposed) return
-            const button = target.querySelector('[data-dsh-update-assistant-action="update-one"]')
+            const button = findUpdateButton(name)
             if (button && !button.disabled) {
               button.focus({ preventScroll: true })
               return
             }
-            if (focusAttempts++ < 30) requestAnimationFrame(focusUpdate)
+            if (focusAttempts++ < 30) requestAnimationFrame(focus)
           }
-          requestAnimationFrame(focusUpdate)
+          requestAnimationFrame(focus)
         }
         requestAnimationFrame(locate)
       }
 
       function openPlugins() {
         const notice = state.notice
+        const first = Object.values(state.entries).find(entry => entry.status === 'available')
         try {
           const navigation = typeof ctx.get === 'function' ? ctx.get('pluginNavigation') : ctx.pluginNavigation
-          if (navigation && typeof navigation.openList === 'function') navigation.openList()
+          if (first && navigation && typeof navigation.openBundle === 'function') navigation.openBundle(first.name)
+          else if (navigation && typeof navigation.openList === 'function') navigation.openList()
         } catch {}
-        if (notice && notice.kind === 'updates') revealUpdatablePlugins()
+        if (first) focusUpdateButton(first.name)
         if (notice && (notice.kind === 'updates' || notice.kind === 'check-failed')) dismissNotice(notice.id)
       }
 
@@ -574,16 +604,28 @@ window.__ModuleLoader__.load({
 
     const STYLE = `
 .du-root, .du-portal { font-family: inherit; }
-.du-anchor { display: inline-flex; align-items: center; min-width: 0; }
-.du-toolbar { flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; }
-.du-toolbar:has(+ span[role='status']) .du-status { display: none; }
-.du-toolbar.du-root:has([data-busy='true']) .du-status { display: inline; }
-.du-toolbar:has([data-busy='true']) + span[role='status'] { display: none; }
-.du-card-anchor { flex: none; }
 .du-status { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); white-space: nowrap; }
 .du-status[data-tone='info'] { color: var(--dsw-alias-state-business-primary); }
 .du-status[data-tone='warning'] { color: var(--dsw-alias-state-warn-primary); }
 .du-status[data-tone='error'] { color: var(--dsw-alias-state-error-primary); }
+.du-tab { box-sizing: border-box; width: 100%; max-width: 960px; margin: 0 auto; padding: 24px 20px 40px; color: var(--dsw-alias-label-primary); }
+.du-tab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.du-tab-heading { min-width: 0; }
+.du-tab-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.du-tab-desc { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-tertiary); }
+.du-tab-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; margin-left: auto; }
+.du-tab-note { margin: 12px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere; }
+.du-tab-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; padding: 0; }
+.du-tab-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: var(--dsw-radius-md, 8px); background: color-mix(in srgb, var(--dsw-alias-label-primary, #111) 5%, transparent); box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsw-alias-border-l3, transparent); }
+.du-tab-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.du-link { align-self: flex-start; max-width: 100%; padding: 0; border: 0; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 14px; font-weight: 500; line-height: 22px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.du-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.du-link:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; border-radius: 3px; }
+.du-tab-name { font-size: 14px; font-weight: 500; line-height: 22px; overflow-wrap: anywhere; }
+.du-tab-meta { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere; }
+.du-tab-row[data-state='available'] .du-tab-meta { color: var(--dsw-alias-state-business-primary); }
+.du-tab-row[data-state='failed'] .du-tab-meta, .du-tab-row[data-state='check-failed'] .du-tab-meta { color: var(--dsw-alias-state-error-primary); }
+.du-tab-row[data-state='restart-pending'] .du-tab-meta { color: var(--dsw-alias-state-warn-primary); }
 .du-btn { position: relative; overflow: hidden; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; border: none; background: transparent; color: var(--dsw-alias-label-primary); font-family: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, opacity 120ms ease; }
 .du-btn:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
 .du-btn:disabled { cursor: not-allowed; opacity: 0.4; }
@@ -883,134 +925,101 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function entryMeta(entry, t) {
+      switch (entry.status) {
+        case 'available':
+          return t('rowAvailable', { version: entry.targetVersion })
+        case 'checking':
+          return t('checkingShort')
+        case 'check-failed':
+          return t('rowCheckFailed', { reason: entry.error || t('reasonUnknown') })
+        case 'updating':
+          return t('updatingShort')
+        case 'updated':
+          return entry.restart
+            ? t('rowRestartPending', { version: entry.updatedTo })
+            : t('rowUpdated', { version: entry.updatedTo })
+        case 'restart-pending':
+          return t('rowRestartPending', { version: entry.restartTo ?? entry.updatedTo })
+        case 'failed':
+          return entry.pendingBuilds ? t('rowPendingBuilds') : t('rowFailed', { reason: entry.error || t('reasonUnknown') })
+        case 'no-compatible':
+          return t('rowNoCompatible')
+        case 'up-to-date':
+          return t('rowCurrent')
+        default:
+          return ''
+      }
+    }
+
+    function UpdatesTab({ t, controller, store, openPackage }) {
+      const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
+      const entries = Object.values(state.entries)
+      return h('div', { className: 'du-tab du-root' },
+        h('style', { 'data-dsh-update-assistant-style': '' }, STYLE),
+        h('div', { className: 'du-tab-head' },
+          h('div', { className: 'du-tab-heading' },
+            h('h2', { className: 'du-tab-title' }, t('tabTitle')),
+            h('p', { className: 'du-tab-desc' }, t('tabSubtitle')),
+          ),
+          h('div', { className: 'du-tab-actions' },
+            h(ToolbarControls, { state, t, controller }),
+          ),
+        ),
+        state.phase === 'failed' && state.listError
+          ? h('p', { className: 'du-tab-note', role: 'status' }, t('rowCheckFailed', { reason: state.listError }))
+          : null,
+        entries.length > 0
+          ? h('ul', { className: 'du-tab-list' }, entries.map(entry =>
+              h('li', { key: entry.name, className: 'du-tab-row', 'data-state': entry.status },
+                h('div', { className: 'du-tab-main' },
+                  typeof openPackage === 'function'
+                    ? h('button', {
+                        type: 'button',
+                        className: 'du-link',
+                        title: t('openPlugin', { name: entry.name }),
+                        onClick: () => { openPackage(entry.name) },
+                      }, entry.name)
+                    : h('span', { className: 'du-tab-name' }, entry.name),
+                  h('span', { className: 'du-tab-meta' }, entryMeta(entry, t)),
+                ),
+                h(CardUpdateButton, { name: entry.name, state, t, controller }),
+              ),
+            ))
+          : null,
+      )
+    }
+
+    function DetailUpdateAction({ subject, t, controller, store }) {
+      const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
+      if (!subject || subject.kind !== 'bundle' || !subject.pkg) return null
+      const name = subject.pkg.name
+      if (!Object.prototype.hasOwnProperty.call(state.entries, name)) return null
+      return h(React.Fragment, null,
+        h('style', { 'data-dsh-update-assistant-style': '' }, STYLE),
+        h(CardUpdateButton, { name, state, t, controller }),
+      )
+    }
+
     function UpdateAssistantOverlay({ t, controller, store }) {
       const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
-      const [targets, setTargets] = React.useState({ toolbar: null, cards: [] })
-      const entryKey = Object.keys(state.entries).join('\u0001')
-
-      React.useLayoutEffect(() => {
-        if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined
-        const token = `du-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-        let cardAnchors = new Map()
-        let toolbarAnchor = null
-        let frame = null
-        let active = true
-
-        const createAnchor = (kind) => {
-          const anchor = document.createElement('span')
-          anchor.setAttribute('data-dsh-update-assistant-owner', token)
-          anchor.setAttribute('data-dsh-update-assistant-kind', kind)
-          anchor.className = kind === 'toolbar' ? 'du-root du-anchor du-toolbar' : 'du-root du-anchor du-card-anchor'
-          return anchor
-        }
-
-        const sync = () => {
-          frame = null
-          if (!active) return
-          const entries = store.getSnapshot().entries
-          const nextCards = []
-          const seen = new Set()
-          for (const card of document.querySelectorAll('[data-plugin-package]')) {
-            const name = card.getAttribute('data-plugin-package')
-            if (!name || seen.has(name) || !Object.prototype.hasOwnProperty.call(entries, name)) continue
-            const head = card.firstElementChild
-            const end = head && head.lastElementChild
-            if (!end || end === head) continue
-            let anchor = cardAnchors.get(name)
-            if (!anchor || !anchor.isConnected) {
-              anchor = createAnchor('card')
-              cardAnchors.set(name, anchor)
-            }
-            if (end.firstElementChild !== anchor) end.prepend(anchor)
-            seen.add(name)
-            nextCards.push({ name, anchor })
-          }
-          const wanted = new Map(nextCards.map(item => [item.name, item.anchor]))
-          for (const [name, anchor] of [...cardAnchors]) {
-            if (!wanted.has(name)) {
-              if (anchor.isConnected) anchor.remove()
-              cardAnchors.delete(name)
-            }
-          }
-          cardAnchors = wanted
-
-          let toolbar = document.querySelector('[data-plugin-panel] [data-plugin-toolbar]')
-          if (toolbar) {
-            if (!toolbarAnchor || !toolbarAnchor.isConnected || toolbarAnchor.parentElement !== toolbar) {
-              if (toolbarAnchor && toolbarAnchor.isConnected) toolbarAnchor.remove()
-              toolbarAnchor = createAnchor('toolbar')
-            }
-            if (toolbar.firstElementChild !== toolbarAnchor) toolbar.prepend(toolbarAnchor)
-          } else if (toolbarAnchor) {
-            if (toolbarAnchor.isConnected) toolbarAnchor.remove()
-            toolbarAnchor = null
-          }
-
-          for (const anchor of document.querySelectorAll(`[data-dsh-update-assistant-owner="${token}"]`)) {
-            const kind = anchor.getAttribute('data-dsh-update-assistant-kind')
-            if (kind === 'card' && !wantedHas(anchor, wanted)) anchor.remove()
-            if (kind === 'toolbar' && anchor !== toolbarAnchor) anchor.remove()
-          }
-
-          setTargets(previous => {
-            if (previous.toolbar === toolbarAnchor && previous.cards.length === nextCards.length
-              && previous.cards.every((item, index) => item.name === nextCards[index].name && item.anchor === nextCards[index].anchor)) return previous
-            return { toolbar: toolbarAnchor, cards: nextCards }
-          })
-        }
-
-        const wantedHas = (anchor, wanted) => {
-          for (const item of wanted.values()) if (item === anchor) return true
-          return false
-        }
-
-        const schedule = () => {
-          if (frame !== null || !active) return
-          frame = requestAnimationFrame(sync)
-        }
-
-        const observer = new MutationObserver(schedule)
-        observer.observe(document.body, { childList: true, subtree: true })
-        sync()
-        window.addEventListener('resize', schedule)
-
-        return () => {
-          active = false
-          observer.disconnect()
-          window.removeEventListener('resize', schedule)
-          if (frame !== null) cancelAnimationFrame(frame)
-          for (const item of cardAnchors.values()) if (item.isConnected) item.remove()
-          if (toolbarAnchor && toolbarAnchor.isConnected) toolbarAnchor.remove()
-          cardAnchors.clear()
-          toolbarAnchor = null
-        }
-      }, [entryKey, store])
-
-      const style = h('style', { 'data-dsh-update-assistant-style': '' }, STYLE)
-      const portals = []
-      if (targets.toolbar) {
-        portals.push(createPortal(h(ToolbarControls, { state, t, controller }), targets.toolbar, 'toolbar'))
-      }
-      for (const item of targets.cards) {
-        portals.push(createPortal(h(CardUpdateButton, { name: item.name, state, t, controller }), item.anchor, `card:${item.name}`))
-      }
       return h(React.Fragment, null,
-        style,
-        portals,
+        h('style', { 'data-dsh-update-assistant-style': '' }, STYLE),
         state.notice ? h(Toast, { key: state.notice.id, notice: state.notice, t, controller }) : null,
       )
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.pluginManager'],
+      inject: ['slots', 'locale', 'remote', 'remote:pluginManager'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, DICT), `${PLUGIN_ID}: dictionaries`)
+        const t = ctx.locale.bind(NS)
         const controller = createController(ctx)
         let stopChanges
         try {
           stopChanges = ctx.remote.$on('plugin-manager/changed', () => { controller.onManagerChanged() })
         } catch (error) {
-          ctx.logger?.warn?.('plugin update center: could not subscribe to plugin-manager/changed', error)
+          ctx.logger?.warn?.('dsh-plugin-update-assistant: could not subscribe to plugin-manager/changed', error)
         }
         ctx.effect(() => () => {
           if (typeof stopChanges === 'function') stopChanges()
@@ -1022,6 +1031,18 @@ window.__ModuleLoader__.load({
           order: 0,
           locale: NS,
         }, (props) => h(UpdateAssistantOverlay, { ...props, controller, store: controller.store })))
+        ctx.slots.inject('plugins.detail.actions', () => ctx.slots.register({
+          name: 'plugins.detail.actions',
+          id: PLUGIN_ID,
+          locale: NS,
+        }, (props) => h(DetailUpdateAction, { ...props, controller, store: controller.store })))
+        ctx.slots.inject('plugins.tab', () => ctx.slots.register({
+          name: 'plugins.tab',
+          id: PLUGIN_ID,
+          order: 0,
+          label: () => t('tabLabel'),
+          locale: NS,
+        }, (props) => h(UpdatesTab, { ...props, controller, store: controller.store })))
         void controller.start()
       },
     }

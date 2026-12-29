@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Plugin update assistant",
-    "description": "Checks installed plugins for updates at startup, notifies you how many plugins can be updated, and adds an Update button beside each updatable plugin plus an Update all button on the Plugins page. Updates use DSH's built-in plugin manager and cover compatible versions installed from an npm registry."
+    "description": "Checks installed plugins for updates at startup, reports how many updates are available, and adds Update buttons to plugin detail pages plus a Plugin updates tab with Update all. Updates use DSH's built-in plugin manager and cover compatible versions installed from an npm registry."
   }
 }
