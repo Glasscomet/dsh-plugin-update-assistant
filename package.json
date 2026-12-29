@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-update-assistant",
-  "version": "1.0.1",
-  "description": "Checks installed DSH plugins for updates at startup, notifies how many are updatable, and adds Update buttons on plugin detail pages and a Plugin updates tab with Update all.",
+  "version": "1.0.2",
+  "description": "Checks installed DSH plugins for updates at startup, reports available updates, and adds Update buttons on plugin detail pages plus a Plugin updates tab with Update all, manual re-check, confirmation dialogs, build-script approval retry, and persistent restart reminders.",
   "type": "module",
   "license": "MIT",
   "author": "dsh-plugin-update-assistant contributors",

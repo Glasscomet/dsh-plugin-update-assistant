@@ -21,6 +21,8 @@ window.__ModuleLoader__.load({
         updatingProgress: '更新中 {current}/{total}',
         statusAvailable: '{count} 个插件可更新',
         statusAvailablePartial: '{available} 个可更新 · {failed} 个检查失败',
+        statusAvailablePending: '{available} 个可更新 · {pending} 个待批准构建脚本',
+        statusBuildsPending: '{count} 个插件需要批准构建脚本',
         statusAllCurrent: '所有插件均为最新版本',
         statusNoInstallable: '没有可安装的更新',
         statusNoCandidates: '没有需要检查的第三方插件',
@@ -37,6 +39,8 @@ window.__ModuleLoader__.load({
         updateTo: '更新到 {version}',
         updatePluginAria: '将 {name} 更新到 {version}',
         updateAllAria: '一键更新全部 {count} 个可更新插件',
+        recheck: '重新检查',
+        recheckTitle: '重新检查插件更新',
         noUpdatesTitle: '当前没有可更新的插件',
         checkingTitle: '正在检查更新',
         checkFailedTitle: '更新检查失败：{reason}',
@@ -51,7 +55,7 @@ window.__ModuleLoader__.load({
         singleSuccess: '{name} 已更新到 {version}',
         singleRestart: '{name} 已更新到 {version}，重启 DSH 后生效',
         singleFailed: '{name} 更新失败：{reason}',
-        singlePendingBuilds: '{name} 的新版本需要批准构建脚本，请在插件详情中手动处理',
+        singlePendingBuilds: '{name} 的新版本需要批准构建脚本',
         batchSuccess: '更新完成：{count} 个插件已更新',
         batchSuccessRestart: '更新完成：{count} 个插件已更新，其中 {restart} 个将在重启 DSH 后生效',
         batchPartial: '更新结束：{ok} 个成功，{failed} 个失败（{names}）',
@@ -70,7 +74,26 @@ window.__ModuleLoader__.load({
         rowRestartPending: '已更新到 {version}，重启 DSH 后生效',
         rowCheckFailed: '检查失败：{reason}',
         rowFailed: '更新失败：{reason}',
-        rowPendingBuilds: '需要批准构建脚本，请在插件详情中手动处理',
+        rowPendingBuilds: '需要批准 {count} 项构建脚本',
+        confirmSingleTitle: '确认更新插件',
+        confirmBatchTitle: '确认批量更新',
+        confirmSingleBody: '将把 {name} 从 {from} 更新到 {to}。',
+        confirmBatchBody: '将依次更新以下 {count} 个插件。',
+        confirmBatchSelfLast: '更新助手自身在列表中时会排在最后更新。',
+        confirmDialogNote: '更新由 DSH 内置插件管理器执行；失败时会尝试恢复原版本。',
+        confirmBatchNote: '更新期间可以继续使用 DSH；需要重启的更新会显示「需重启」。',
+        confirmUpdate: '确认更新',
+        confirmUpdateAll: '确认更新全部',
+        cancel: '取消',
+        dialogClose: '关闭对话框',
+        approveAndRetryShort: '批准并重试',
+        buildApprovalTitle: '需要批准构建脚本',
+        buildApprovalShortTitle: '需要批准 {count} 项构建脚本后重试',
+        buildApprovalBody: 'pnpm 阻止了更新 {name} 到 {version} 时需要的以下构建脚本。',
+        buildApprovalConsequence: '允许后，这些脚本会以你的用户权限运行。',
+        buildApprovalCaution: '只批准你信任的插件和脚本；批准记录会保存在当前 DSH 配置中。',
+        buildApprovalListAria: '待批准的构建脚本',
+        approveBuildsAndRetry: '允许这些脚本并重试',
       },
       en: {
         checkingStart: 'Checking for updates…',
@@ -80,6 +103,8 @@ window.__ModuleLoader__.load({
         updatingProgress: 'Updating {current}/{total}',
         statusAvailable: '{count} updates available',
         statusAvailablePartial: '{available} updates · {failed} checks failed',
+        statusAvailablePending: '{available} updates · {pending} awaiting build approval',
+        statusBuildsPending: '{count} plugins need build-script approval',
         statusAllCurrent: 'All plugins are up to date',
         statusNoInstallable: 'No installable updates',
         statusNoCandidates: 'No third-party plugins to check',
@@ -96,6 +121,8 @@ window.__ModuleLoader__.load({
         updateTo: 'Update to {version}',
         updatePluginAria: 'Update {name} to {version}',
         updateAllAria: 'Update all {count} plugins with available updates',
+        recheck: 'Check again',
+        recheckTitle: 'Check for plugin updates again',
         noUpdatesTitle: 'No updates available',
         checkingTitle: 'Checking for updates',
         checkFailedTitle: 'Update check failed: {reason}',
@@ -110,7 +137,7 @@ window.__ModuleLoader__.load({
         singleSuccess: '{name} updated to {version}',
         singleRestart: '{name} updated to {version}. Restart DSH to apply it',
         singleFailed: 'Failed to update {name}: {reason}',
-        singlePendingBuilds: 'The new version of {name} needs build-script approval. Update it from its plugin details page',
+        singlePendingBuilds: 'The new version of {name} needs build-script approval',
         batchSuccess: 'Updates finished: {count} plugins updated',
         batchSuccessRestart: 'Updates finished: {count} plugins updated; {restart} will apply after DSH restarts',
         batchPartial: 'Updates finished: {ok} succeeded, {failed} failed ({names})',
@@ -129,11 +156,119 @@ window.__ModuleLoader__.load({
         rowRestartPending: 'Updated to {version}. Restart DSH to apply it',
         rowCheckFailed: 'Check failed: {reason}',
         rowFailed: 'Update failed: {reason}',
-        rowPendingBuilds: 'Build-script approval required; update it from the plugin details page',
+        rowPendingBuilds: '{count} build script(s) need approval',
+        confirmSingleTitle: 'Confirm plugin update',
+        confirmBatchTitle: 'Confirm batch update',
+        confirmSingleBody: 'Update {name} from {from} to {to}?',
+        confirmBatchBody: 'Update the following {count} plugins one after another?',
+        confirmBatchSelfLast: 'The update assistant itself is updated last when it is in the list.',
+        confirmDialogNote: 'DSH’s built-in plugin manager performs the update and tries to restore the previous version if it fails.',
+        confirmBatchNote: 'You can keep using DSH while updates run. Updates that need a restart will be marked “Restart”.',
+        confirmUpdate: 'Update now',
+        confirmUpdateAll: 'Update all now',
+        cancel: 'Cancel',
+        dialogClose: 'Close dialog',
+        approveAndRetryShort: 'Allow & retry',
+        buildApprovalTitle: 'Build scripts need approval',
+        buildApprovalShortTitle: '{count} build script(s) need approval before retrying',
+        buildApprovalBody: 'pnpm blocked the following build scripts needed to update {name} to {version}.',
+        buildApprovalConsequence: 'If you allow them, these scripts run with your user permissions.',
+        buildApprovalCaution: 'Only approve plugins and scripts you trust. The approval is saved in the current DSH profile.',
+        buildApprovalListAria: 'Build scripts awaiting approval',
+        approveBuildsAndRetry: 'Allow these scripts and retry',
       },
     }
 
     const PLUGIN_ID = 'dsh-plugin-update-assistant'
+    const RESTART_STORAGE_KEY = `${PLUGIN_ID}:restart-pending:v1`
+    const SESSION_BOOT_KEY = `${PLUGIN_ID}:renderer-boot`
+
+    function storageGet(area, key) {
+      try {
+        const store = typeof window !== 'undefined' ? window[area] : undefined
+        return store && typeof store.getItem === 'function' ? store.getItem(key) : null
+      } catch {
+        return null
+      }
+    }
+
+    function storageSet(area, key, value) {
+      try {
+        const store = typeof window !== 'undefined' ? window[area] : undefined
+        if (store && typeof store.setItem === 'function') store.setItem(key, value)
+      } catch {}
+    }
+
+    function readRestartPending(bootId) {
+      if (typeof bootId !== 'string' || bootId.length === 0) return {}
+      const raw = storageGet('localStorage', RESTART_STORAGE_KEY)
+      if (typeof raw !== 'string' || raw.length === 0) return {}
+      try {
+        const stored = JSON.parse(raw)
+        if (!stored || typeof stored !== 'object' || stored.bootId !== bootId) return {}
+        if (!stored.entries || typeof stored.entries !== 'object' || Array.isArray(stored.entries)) return {}
+        const pending = {}
+        for (const [name, value] of Object.entries(stored.entries).slice(0, 200)) {
+          if (typeof name !== 'string' || name.length === 0) continue
+          if (!value || typeof value !== 'object') continue
+          if (typeof value.version !== 'string' || value.version.length === 0) continue
+          pending[name] = { version: value.version }
+        }
+        return pending
+      } catch {
+        return {}
+      }
+    }
+
+    function writeRestartPending(bootId, pending) {
+      if (typeof bootId !== 'string' || bootId.length === 0) return
+      try {
+        const entries = {}
+        for (const [name, value] of Object.entries(pending || {}).slice(0, 200)) {
+          if (!value || typeof value !== 'object') continue
+          if (typeof value.version !== 'string' || value.version.length === 0) continue
+          entries[name] = { version: value.version }
+        }
+        storageSet('localStorage', RESTART_STORAGE_KEY, JSON.stringify({
+          version: 1,
+          bootId,
+          savedAt: Date.now(),
+          entries,
+        }))
+      } catch {}
+    }
+
+    function fallbackRenderBootId() {
+      let value = storageGet('sessionStorage', SESSION_BOOT_KEY)
+      if (typeof value !== 'string' || value.length === 0) {
+        value = `renderer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+        storageSet('sessionStorage', SESSION_BOOT_KEY, value)
+      }
+      return value
+    }
+
+    async function resolveHostBootId() {
+      try {
+        if (typeof fetch === 'function' && typeof document !== 'undefined' && typeof document.baseURI === 'string' && document.baseURI.length > 0) {
+          const url = new URL(`api/${PLUGIN_ID}/boot`, document.baseURI)
+          const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+            ? AbortSignal.timeout(3000)
+            : undefined
+          const response = await fetch(url.href, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+            ...(signal ? { signal } : {}),
+          })
+          if (response && response.ok) {
+            const answer = await response.json()
+            if (answer && typeof answer.bootId === 'string' && answer.bootId.length > 0) return answer.bootId
+          }
+        }
+      } catch {}
+      return fallbackRenderBootId()
+    }
 
     function createInitialState() {
       return {
@@ -145,6 +280,8 @@ window.__ModuleLoader__.load({
         activeUpdate: null,
         batch: null,
         restartPending: {},
+        buildApprovals: {},
+        dialog: null,
         notice: null,
       }
     }
@@ -166,6 +303,27 @@ window.__ModuleLoader__.load({
         && pkg.removable === true
         && pkg.availability !== 'installation'
         && typeof pkg.version === 'string' && pkg.version.length > 0)
+    }
+
+    function cleanBuildNames(value) {
+      if (!Array.isArray(value)) return []
+      const names = []
+      const seen = new Set()
+      for (const name of value) {
+        if (typeof name !== 'string' || name.length === 0 || seen.has(name)) continue
+        seen.add(name)
+        names.push(name)
+      }
+      return names
+    }
+
+    function pendingBuildNames(result) {
+      if (!result || result.step !== 'install') return []
+      const change = result.result
+      if (!change || (change.application !== 'failed' && change.application !== 'cancelled')) return []
+      const restore = result.restore
+      if (restore && (restore.application === 'failed' || restore.application === 'cancelled')) return []
+      return cleanBuildNames(change.pendingBuilds)
     }
 
     function cleanText(value, max = 220) {
@@ -209,6 +367,8 @@ window.__ModuleLoader__.load({
       let rerunRequested = false
       let rescanTimer = null
       let noticeSeq = 0
+      let bootId = null
+      let bootResolved = false
 
       const store = {
         getSnapshot: () => state,
@@ -283,19 +443,24 @@ window.__ModuleLoader__.load({
       }
 
       function isBusy() {
-        return state.activeUpdate !== null || state.batch !== null
+        return state.activeUpdate !== null || state.batch !== null || state.dialog !== null
+      }
+
+      function saveRestartPending(value = state.restartPending) {
+        if (bootResolved && bootId) writeRestartPending(bootId, value)
       }
 
       async function checkOne(candidate) {
         const pendingRestart = state.restartPending[candidate.name]
+        const pendingApproval = pendingRestart ? undefined : state.buildApprovals[candidate.name]
         const base = {
           name: candidate.name,
           installedVersion: candidate.version,
-          status: pendingRestart ? 'restart-pending' : 'checking',
-          targetVersion: null,
-          registry: null,
+          status: pendingRestart ? 'restart-pending' : pendingApproval ? 'builds-pending' : 'checking',
+          targetVersion: pendingApproval ? pendingApproval.to : null,
+          registry: pendingApproval ? pendingApproval.registry : null,
           error: null,
-          pendingBuilds: false,
+          pendingBuilds: pendingApproval ? [...pendingApproval.names] : [],
           updatedTo: null,
           restart: Boolean(pendingRestart),
           restartTo: pendingRestart?.version ?? null,
@@ -304,32 +469,49 @@ window.__ModuleLoader__.load({
         try {
           answer = await ctx.remote.pluginManager.listVersions(candidate.name, {})
         } catch (error) {
-          return { ...base, status: 'check-failed', error: messageOf(error, 'network error') }
+          const reason = messageOf(error, 'network error')
+          return pendingApproval ? { ...base, error: reason } : { ...base, status: 'check-failed', error: reason }
         }
         if (!answer || answer.ok !== true) {
-          return { ...base, status: 'check-failed', error: messageOf(answer?.error, 'network error') }
+          const reason = messageOf(answer?.error, 'network error')
+          return pendingApproval ? { ...base, error: reason } : { ...base, status: 'check-failed', error: reason }
         }
         const list = answer.value
         if (!list || list.status !== 'listed') {
-          return { ...base, status: 'check-failed', error: cleanText(list?.reason ?? list?.problem ?? '', 180) }
+          const reason = cleanText(list?.reason ?? list?.problem ?? '', 180)
+          return pendingApproval ? { ...base, error: reason } : { ...base, status: 'check-failed', error: reason }
         }
         const versions = Array.isArray(list.versions) ? list.versions : []
         const target = versions.find(isUpdateCandidate)
         const registry = list.registry ?? null
         if (target) {
+          if (pendingApproval && pendingApproval.to === target.version) {
+            return {
+              ...base,
+              status: 'builds-pending',
+              installedVersion: list.installed ?? candidate.version,
+              targetVersion: target.version,
+              registry: registry ?? pendingApproval.registry,
+              pendingBuilds: [...pendingApproval.names],
+            }
+          }
+          if (pendingApproval) clearBuildApproval(candidate.name)
           return {
             ...base,
             status: 'available',
             installedVersion: list.installed ?? candidate.version,
             targetVersion: target.version,
             registry,
+            pendingBuilds: [],
           }
         }
+        if (pendingApproval) clearBuildApproval(candidate.name)
         return {
           ...base,
           status: pendingRestart ? 'restart-pending' : versions.length > 0 ? 'no-compatible' : 'up-to-date',
           installedVersion: list.installed ?? candidate.version,
           registry,
+          pendingBuilds: [],
         }
       }
 
@@ -359,18 +541,32 @@ window.__ModuleLoader__.load({
             pendingChanged = true
           }
         }
-        if (pendingChanged) publish({ restartPending: nextPending })
+        if (pendingChanged) {
+          publish({ restartPending: nextPending })
+          saveRestartPending(nextPending)
+        }
+        const nextApprovals = { ...state.buildApprovals }
+        let approvalsChanged = false
+        for (const [name, approval] of Object.entries(nextApprovals)) {
+          const installed = candidates.find(candidate => candidate.name === name)
+          if (!installed || installed.version !== approval.from) {
+            delete nextApprovals[name]
+            approvalsChanged = true
+          }
+        }
+        if (approvalsChanged) publish({ buildApprovals: nextApprovals })
         const initial = {}
         for (const candidate of candidates) {
           const pendingRestart = state.restartPending[candidate.name]
+          const pendingApproval = pendingRestart ? undefined : state.buildApprovals[candidate.name]
           initial[candidate.name] = {
             name: candidate.name,
             installedVersion: candidate.version,
-            status: pendingRestart ? 'restart-pending' : 'checking',
-            targetVersion: null,
-            registry: null,
+            status: pendingRestart ? 'restart-pending' : pendingApproval ? 'builds-pending' : 'checking',
+            targetVersion: pendingApproval ? pendingApproval.to : null,
+            registry: pendingApproval ? pendingApproval.registry : null,
             error: null,
-            pendingBuilds: false,
+            pendingBuilds: pendingApproval ? [...pendingApproval.names] : [],
             updatedTo: null,
             restart: Boolean(pendingRestart),
             restartTo: pendingRestart?.version ?? null,
@@ -465,9 +661,23 @@ window.__ModuleLoader__.load({
         publish({ entries: { ...state.entries, [name]: { ...existing, ...patch } } })
       }
 
-      async function runUpdate(name) {
+      function setBuildApproval(name, approval) {
+        publish({ buildApprovals: { ...state.buildApprovals, [name]: approval } })
+      }
+
+      function clearBuildApproval(name) {
+        if (!Object.prototype.hasOwnProperty.call(state.buildApprovals, name)) return
+        const next = { ...state.buildApprovals }
+        delete next[name]
+        publish({ buildApprovals: next })
+      }
+
+      async function runUpdate(name, approvedBuilds = []) {
         const entry = state.entries[name]
-        if (!entry || entry.status !== 'available' || !entry.targetVersion || state.activeUpdate !== null) return null
+        const approvalRetry = Array.isArray(approvedBuilds) && approvedBuilds.length > 0
+        const startable = entry && entry.targetVersion
+          && (entry.status === 'available' || (entry.status === 'builds-pending' && approvalRetry))
+        if (!startable || state.activeUpdate !== null) return null
         const from = entry.installedVersion
         const to = entry.targetVersion
         const registry = entry.registry
@@ -481,11 +691,13 @@ window.__ModuleLoader__.load({
           publish({ activeUpdate: { name, from, to, requestId } })
           setNotice({ kind: 'update-progress', name, from, to })
         }
-        patchEntry(name, { status: 'updating', error: null, pendingBuilds: false })
+        patchEntry(name, { status: 'updating', error: null, pendingBuilds: [] })
 
         let answer
         try {
-          answer = await ctx.remote.pluginManager.updateBundle(name, to, { registry, requestId })
+          const options = { registry, requestId }
+          if (approvalRetry) options.approvedBuilds = [...approvedBuilds]
+          answer = await ctx.remote.pluginManager.updateBundle(name, to, options)
         } catch (error) {
           answer = { ok: false, error: { message: messageOf(error, 'network error') } }
         }
@@ -493,7 +705,7 @@ window.__ModuleLoader__.load({
 
         let outcome
         if (!answer || answer.ok !== true) {
-          outcome = { ok: false, reason: messageOf(answer?.error, 'unknown error'), pendingBuilds: false }
+          outcome = { ok: false, reason: messageOf(answer?.error, 'unknown error'), pendingBuilds: [] }
         } else {
           const result = answer.value
           const change = result?.result
@@ -503,10 +715,10 @@ window.__ModuleLoader__.load({
             outcome = {
               ok: false,
               reason: failureReason(change) || messageOf(answer.error, ''),
-              pendingBuilds: result?.step === 'install' && Array.isArray(change?.pendingBuilds) && change.pendingBuilds.length > 0,
+              pendingBuilds: pendingBuildNames(result),
             }
           } else {
-            outcome = { ok: true, from, to, restart: change.application === 'restart-required' }
+            outcome = { ok: true, from, to, restart: change.application === 'restart-required', pendingBuilds: [] }
           }
         }
 
@@ -515,9 +727,15 @@ window.__ModuleLoader__.load({
           if (outcome.restart) nextPending[name] = { version: outcome.to }
           else delete nextPending[name]
           publish({ restartPending: nextPending })
-          patchEntry(name, { status: 'updated', targetVersion: null, updatedTo: outcome.to, restart: outcome.restart, restartTo: outcome.restart ? outcome.to : null, error: null, pendingBuilds: false })
+          saveRestartPending(nextPending)
+          clearBuildApproval(name)
+          patchEntry(name, { status: 'updated', targetVersion: null, updatedTo: outcome.to, restart: outcome.restart, restartTo: outcome.restart ? outcome.to : null, error: null, pendingBuilds: [] })
+        } else if (outcome.pendingBuilds.length > 0) {
+          setBuildApproval(name, { from, to, names: [...outcome.pendingBuilds], registry })
+          patchEntry(name, { status: 'builds-pending', targetVersion: to, registry, error: outcome.reason, pendingBuilds: [...outcome.pendingBuilds], updatedTo: null, restart: false, restartTo: null })
         } else {
-          patchEntry(name, { status: 'failed', error: outcome.reason, pendingBuilds: outcome.pendingBuilds })
+          clearBuildApproval(name)
+          patchEntry(name, { status: 'failed', error: outcome.reason, pendingBuilds: [] })
         }
 
         if (batch) {
@@ -538,25 +756,89 @@ window.__ModuleLoader__.load({
           } else if (outcome.ok) {
             setNotice({ kind: 'update-success', name, to: outcome.to })
           } else {
-            setNotice({ kind: 'update-failed', name, reason: outcome.reason, pendingBuilds: outcome.pendingBuilds })
+            setNotice({ kind: 'update-failed', name, reason: outcome.reason, pendingBuilds: outcome.pendingBuilds.length > 0 })
           }
           scheduleRescan(250)
         }
         return outcome
       }
 
-      async function updateOne(name) {
+      async function updateOne(name, options = {}) {
         if (disposed || isBusy() || state.phase === 'checking' || state.phase === 'idle') return
         const entry = state.entries[name]
+        const approvedBuilds = cleanBuildNames(options.approvedBuilds)
+        const startable = entry && entry.targetVersion
+          && (entry.status === 'available' || (entry.status === 'builds-pending' && approvedBuilds.length > 0))
+        if (!startable) return
+        const outcome = await runUpdate(name, approvedBuilds)
+        if (disposed || !outcome) return
+        if (outcome.pendingBuilds.length > 0) requestBuildApproval(name)
+      }
+
+      function orderedAvailableEntries() {
+        const available = Object.values(state.entries)
+          .filter(entry => entry.status === 'available' && entry.targetVersion)
+        const self = available.filter(entry => entry.name === PLUGIN_ID)
+        const others = available.filter(entry => entry.name !== PLUGIN_ID)
+        return [...others, ...self]
+      }
+
+      function requestUpdateOne(name) {
+        if (disposed || isBusy() || state.phase !== 'ready') return
+        const entry = state.entries[name]
         if (!entry || entry.status !== 'available' || !entry.targetVersion) return
-        await runUpdate(name)
+        publish({ dialog: { kind: 'confirm-single', name, from: entry.installedVersion, to: entry.targetVersion } })
+      }
+
+      function requestUpdateAll() {
+        if (disposed || isBusy() || state.phase !== 'ready') return
+        const targets = orderedAvailableEntries()
+        if (targets.length === 0) return
+        publish({
+          dialog: {
+            kind: 'confirm-batch',
+            items: targets.map(entry => ({ name: entry.name, from: entry.installedVersion, to: entry.targetVersion })),
+          },
+        })
+      }
+
+      function requestBuildApproval(name) {
+        if (disposed || isBusy() || state.phase !== 'ready') return
+        const entry = state.entries[name]
+        if (!entry || entry.status !== 'builds-pending' || !entry.targetVersion) return
+        const names = cleanBuildNames(entry.pendingBuilds)
+        if (names.length === 0) return
+        publish({ dialog: { kind: 'build-approval', name, version: entry.targetVersion, names } })
+      }
+
+      function cancelDialog() {
+        if (!disposed && state.dialog !== null) publish({ dialog: null })
+      }
+
+      async function confirmDialog() {
+        const dialog = state.dialog
+        if (disposed || !dialog) return
+        if (dialog.kind === 'confirm-single') {
+          publish({ dialog: null })
+          await updateOne(dialog.name)
+          return
+        }
+        if (dialog.kind === 'confirm-batch') {
+          publish({ dialog: null })
+          await updateAll()
+        }
+      }
+
+      async function approveAndRetry() {
+        const dialog = state.dialog
+        if (disposed || !dialog || dialog.kind !== 'build-approval') return
+        publish({ dialog: null })
+        await updateOne(dialog.name, { approvedBuilds: dialog.names })
       }
 
       async function updateAll() {
         if (disposed || isBusy() || state.phase !== 'ready') return
-        const targets = Object.values(state.entries)
-          .filter(entry => entry.status === 'available' && entry.targetVersion)
-          .map(entry => entry.name)
+        const targets = orderedAvailableEntries().map(entry => entry.name)
         if (targets.length === 0) {
           setNotice({ kind: 'batch-empty' })
           return
@@ -570,16 +852,56 @@ window.__ModuleLoader__.load({
         const batch = state.batch
         if (!batch) return
         publish({ batch: null, activeUpdate: null })
+        const pendingNames = batch.failures
+          .filter(item => Array.isArray(item.pendingBuilds) && item.pendingBuilds.length > 0)
+          .map(item => item.name)
         if (batch.failed === 0) {
           if (batch.restart > 0) setNotice({ kind: 'batch-success-restart', count: batch.succeeded, restart: batch.restart })
           else setNotice({ kind: 'batch-success', count: batch.succeeded })
         } else if (batch.succeeded === 0) {
           const first = batch.failures[0]
-          setNotice({ kind: 'batch-failed', failed: batch.failed, name: first?.name ?? '', reason: first?.reason ?? '', pendingBuilds: first?.pendingBuilds === true })
+          setNotice({
+            kind: 'batch-failed',
+            failed: batch.failed,
+            name: first?.name ?? '',
+            reason: first?.reason ?? '',
+            pendingBuilds: Array.isArray(first?.pendingBuilds) && first.pendingBuilds.length > 0,
+          })
         } else {
           setNotice({ kind: 'batch-partial', ok: batch.succeeded, failed: batch.failed, names: batch.failures.map(item => item.name).join(', ') })
         }
         scheduleRescan(300)
+        if (pendingNames.length > 0) requestBuildApproval(pendingNames[0])
+      }
+
+      async function resolveBoot() {
+        if (bootResolved) return bootId
+        const resolved = await resolveHostBootId()
+        if (disposed) return null
+        bootId = resolved
+        bootResolved = true
+        const restored = readRestartPending(bootId)
+        const merged = { ...restored, ...state.restartPending }
+        publish({ restartPending: merged })
+        writeRestartPending(bootId, merged)
+        return bootId
+      }
+
+      async function start() {
+        if (disposed) return
+        await resolveBoot()
+        if (disposed) return
+        return checkAll({ announce: true })
+      }
+
+      async function recheck() {
+        if (disposed || isBusy()) return
+        if (!bootResolved) {
+          await resolveBoot()
+          if (disposed) return
+        }
+        if (isBusy()) return
+        return checkAll({ announce: false })
       }
 
       function dispose() {
@@ -592,8 +914,15 @@ window.__ModuleLoader__.load({
 
       return {
         store,
-        start() { return checkAll({ announce: true }) },
+        start,
+        recheck,
         onManagerChanged,
+        requestUpdateOne,
+        requestUpdateAll,
+        requestBuildApproval,
+        cancelDialog,
+        confirmDialog,
+        approveAndRetry,
         updateOne,
         updateAll,
         dismissNotice,
@@ -626,6 +955,22 @@ window.__ModuleLoader__.load({
 .du-tab-row[data-state='available'] .du-tab-meta { color: var(--dsw-alias-state-business-primary); }
 .du-tab-row[data-state='failed'] .du-tab-meta, .du-tab-row[data-state='check-failed'] .du-tab-meta { color: var(--dsw-alias-state-error-primary); }
 .du-tab-row[data-state='restart-pending'] .du-tab-meta { color: var(--dsw-alias-state-warn-primary); }
+.du-dialog-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.35); }
+.du-dialog { box-sizing: border-box; width: min(480px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 20px; border-radius: var(--dsw-radius-lg, 12px); background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-1, #fff)); color: var(--dsw-alias-label-primary); box-shadow: var(--dsw-shadow-lv3); border: 1px solid var(--dsw-alias-border-l2, transparent); }
+.du-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.du-dialog-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.du-dialog-close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--dsw-radius-sm, 6px); background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+.du-dialog-close:hover { background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent); }
+.du-dialog-close:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 2px; }
+.du-dialog-body { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; font-size: 14px; line-height: 22px; }
+.du-dialog-text { margin: 0; }
+.du-dialog-note, .du-dialog-caution { margin: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
+.du-dialog-caution { color: var(--dsw-alias-state-warn-primary); }
+.du-dialog-list { margin: 0; padding: 8px 12px 8px 28px; max-height: 180px; overflow: auto; border-radius: var(--dsw-radius-sm, 6px); background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent); font-size: 13px; line-height: 20px; }
+.du-dialog-list li { overflow-wrap: anywhere; }
+.du-dialog-list code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.du-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.du-dialog-actions .du-btn { height: 32px; padding: 0 12px; border-radius: var(--dsw-radius-md, 8px); font-size: 13px; line-height: 20px; }
 .du-btn { position: relative; overflow: hidden; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; border: none; background: transparent; color: var(--dsw-alias-label-primary); font-family: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, opacity 120ms ease; }
 .du-btn:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
 .du-btn:disabled { cursor: not-allowed; opacity: 0.4; }
@@ -785,6 +1130,7 @@ window.__ModuleLoader__.load({
       const entries = Object.values(state.entries)
       const available = entries.filter(entry => entry.status === 'available').length
       const failed = entries.filter(entry => entry.status === 'check-failed').length
+      const pendingApprovals = entries.filter(entry => entry.status === 'builds-pending').length
       const noCompatible = entries.filter(entry => entry.status === 'no-compatible').length
       const restartCount = Object.keys(state.restartPending || {}).length
       const batch = state.batch
@@ -812,8 +1158,13 @@ window.__ModuleLoader__.load({
           ? t('statusAvailableRestart', { available, restart: restartCount })
           : failed > 0
             ? t('statusAvailablePartial', { available, failed })
-            : t('statusAvailable', { count: available })
+            : pendingApprovals > 0
+              ? t('statusAvailablePending', { available, pending: pendingApprovals })
+              : t('statusAvailable', { count: available })
         tone = 'info'
+      } else if (pendingApprovals > 0) {
+        status = t('statusBuildsPending', { count: pendingApprovals })
+        tone = 'warning'
       } else if (failed > 0) {
         status = failed === entries.length ? t('statusAllFailed') : t('statusSomeFailed', { failed })
         tone = 'error'
@@ -857,7 +1208,7 @@ window.__ModuleLoader__.load({
         title: buttonTitle,
         'aria-label': buttonTitle,
         'aria-busy': showSpinner ? 'true' : undefined,
-        onClick: () => { void controller.updateAll() },
+        onClick: () => { controller.requestUpdateAll() },
       },
         showSpinner && h('span', { className: 'du-spinner', 'aria-hidden': true }),
         h('span', { className: 'du-btn-label' }, label),
@@ -887,6 +1238,13 @@ window.__ModuleLoader__.load({
         disabled = globalBusy
         if (!disabled) variant = 'primary'
         title = disabled ? t('statusUpdating') : t('updateTo', { version: entry.targetVersion })
+      } else if (status === 'builds-pending') {
+        disabled = globalBusy
+        if (!disabled) variant = 'primary'
+        const count = Array.isArray(entry.pendingBuilds) ? entry.pendingBuilds.length : 0
+        label = t('approveAndRetryShort')
+        dataState = 'build-approval'
+        title = disabled ? t('statusUpdating') : t('buildApprovalShortTitle', { count })
       } else if (status === 'updating') {
         variant = 'primary'; busy = true; label = t('updatingShort'); title = t('workingSingle', { name, from: entry.installedVersion, to: entry.targetVersion })
       } else if (status === 'updated') {
@@ -902,7 +1260,7 @@ window.__ModuleLoader__.load({
       } else if (status === 'checking') {
         title = t('checkingTitle')
       } else if (status === 'failed') {
-        title = entry.pendingBuilds ? t('singlePendingBuilds', { name }) : t('singleFailed', { name, reason: entry.error || t('reasonUnknown') })
+        title = t('singleFailed', { name, reason: entry.error || t('reasonUnknown') })
       } else {
         title = t('currentTitle')
       }
@@ -917,7 +1275,10 @@ window.__ModuleLoader__.load({
         title,
         'aria-label': status === 'available' && !disabled ? t('updatePluginAria', { name, version: entry.targetVersion }) : `${label} · ${title}`,
         'aria-busy': busy ? 'true' : undefined,
-        onClick: () => { void controller.updateOne(name) },
+        onClick: () => {
+          if (status === 'builds-pending') controller.requestBuildApproval(name)
+          else if (status === 'available') controller.requestUpdateOne(name)
+        },
       },
         busy && h('span', { className: 'du-spinner', 'aria-hidden': true }),
         icon,
@@ -941,8 +1302,10 @@ window.__ModuleLoader__.load({
             : t('rowUpdated', { version: entry.updatedTo })
         case 'restart-pending':
           return t('rowRestartPending', { version: entry.restartTo ?? entry.updatedTo })
+        case 'builds-pending':
+          return t('rowPendingBuilds', { count: Array.isArray(entry.pendingBuilds) ? entry.pendingBuilds.length : 0 })
         case 'failed':
-          return entry.pendingBuilds ? t('rowPendingBuilds') : t('rowFailed', { reason: entry.error || t('reasonUnknown') })
+          return t('rowFailed', { reason: entry.error || t('reasonUnknown') })
         case 'no-compatible':
           return t('rowNoCompatible')
         case 'up-to-date':
@@ -955,6 +1318,12 @@ window.__ModuleLoader__.load({
     function UpdatesTab({ t, controller, store, openPackage }) {
       const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
       const entries = Object.values(state.entries)
+      const checkingNow = state.phase === 'checking' || state.phase === 'idle'
+      const locked = state.batch !== null || state.activeUpdate !== null || state.dialog !== null
+      const recheckDisabled = checkingNow || locked
+      const recheckTitle = recheckDisabled
+        ? (locked ? t('statusUpdating') : t('checkingShort'))
+        : t('recheckTitle')
       return h('div', { className: 'du-tab du-root' },
         h('style', { 'data-dsh-update-assistant-style': '' }, STYLE),
         h('div', { className: 'du-tab-head' },
@@ -963,6 +1332,16 @@ window.__ModuleLoader__.load({
             h('p', { className: 'du-tab-desc' }, t('tabSubtitle')),
           ),
           h('div', { className: 'du-tab-actions' },
+            h('button', {
+              type: 'button',
+              className: 'du-btn du-btn--all du-btn--outline',
+              disabled: recheckDisabled,
+              'data-dsh-update-assistant-action': 'recheck',
+              title: recheckTitle,
+              'aria-label': recheckTitle,
+              'aria-busy': state.phase === 'checking' ? 'true' : undefined,
+              onClick: () => { void controller.recheck() },
+            }, h('span', { className: 'du-btn-label' }, t('recheck'))),
             h(ToolbarControls, { state, t, controller }),
           ),
         ),
@@ -1001,11 +1380,166 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function PluginDialog({ kind, title, t, onClose, content, actions }) {
+      const dialogRef = React.useRef(null)
+      React.useEffect(() => {
+        if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined
+        const previous = document.activeElement
+        const target = dialogRef.current?.querySelector('[data-autofocus]') ?? dialogRef.current?.querySelector('button')
+        if (target && typeof target.focus === 'function') target.focus()
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            onClose()
+            return
+          }
+          if (event.key !== 'Tab' || !dialogRef.current) return
+          const focusable = Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          if (focusable.length === 0) return
+          const first = focusable[0]
+          const last = focusable[focusable.length - 1]
+          const active = document.activeElement
+          if (event.shiftKey) {
+            if (active === first || !dialogRef.current.contains(active)) {
+              event.preventDefault()
+              last.focus()
+            }
+          } else if (active === last || !dialogRef.current.contains(active)) {
+            event.preventDefault()
+            first.focus()
+          }
+        }
+        document.addEventListener('keydown', onKeyDown, true)
+        return () => {
+          document.removeEventListener('keydown', onKeyDown, true)
+          if (previous && typeof previous.focus === 'function') previous.focus()
+        }
+      }, [onClose])
+      return createPortal(h('div', {
+        className: 'du-dialog-backdrop du-root',
+        'data-dsh-update-assistant-dialog': kind,
+        onMouseDown: (event) => { if (event.target === event.currentTarget) onClose() },
+      },
+        h('div', {
+          className: 'du-dialog',
+          role: 'dialog',
+          'aria-modal': true,
+          'aria-label': title,
+          ref: dialogRef,
+          onMouseDown: (event) => { event.stopPropagation() },
+        },
+          h('div', { className: 'du-dialog-head' },
+            h('h3', { className: 'du-dialog-title' }, title),
+            h('button', {
+              type: 'button',
+              className: 'du-dialog-close',
+              'aria-label': t('dialogClose'),
+              title: t('dialogClose'),
+              'data-dsh-update-assistant-dialog-action': 'close',
+              onClick: onClose,
+            }, h(Svg, { size: 14 }, h('path', { d: 'm6 6 12 12M18 6 6 18' }))),
+          ),
+          h('div', { className: 'du-dialog-body' }, content),
+          h('div', { className: 'du-dialog-actions' }, actions),
+        ),
+      ), document.body)
+    }
+
+    function DialogView({ dialog, t, controller }) {
+      if (!dialog) return null
+      const cancelButton = (key) => h('button', {
+        key,
+        type: 'button',
+        className: 'du-btn du-btn--all du-btn--outline',
+        'data-autofocus': '',
+        'data-dsh-update-assistant-dialog-action': 'cancel',
+        onClick: controller.cancelDialog,
+      }, t('cancel'))
+      if (dialog.kind === 'confirm-single') {
+        return h(PluginDialog, {
+          kind: 'confirm-single',
+          title: t('confirmSingleTitle'),
+          t,
+          onClose: controller.cancelDialog,
+          content: [
+            h('p', { key: 'body', className: 'du-dialog-text' }, t('confirmSingleBody', { name: dialog.name, from: dialog.from, to: dialog.to })),
+            h('p', { key: 'note', className: 'du-dialog-note' }, t('confirmDialogNote')),
+          ],
+          actions: [
+            cancelButton('cancel'),
+            h('button', {
+              key: 'confirm',
+              type: 'button',
+              className: 'du-btn du-btn--all du-btn--primary',
+              'data-dsh-update-assistant-dialog-action': 'confirm',
+              onClick: () => { void controller.confirmDialog() },
+            }, t('confirmUpdate')),
+          ],
+        })
+      }
+      if (dialog.kind === 'confirm-batch') {
+        const items = Array.isArray(dialog.items) ? dialog.items : []
+        const includesSelf = items.some(item => item.name === PLUGIN_ID)
+        return h(PluginDialog, {
+          kind: 'confirm-batch',
+          title: t('confirmBatchTitle'),
+          t,
+          onClose: controller.cancelDialog,
+          content: [
+            h('p', { key: 'body', className: 'du-dialog-text' }, t('confirmBatchBody', { count: items.length })),
+            h('ul', { key: 'list', className: 'du-dialog-list' }, items.map(item =>
+              h('li', { key: item.name }, h('code', null, item.name), `  ${item.from} → ${item.to}`))),
+            includesSelf ? h('p', { key: 'self', className: 'du-dialog-note' }, t('confirmBatchSelfLast')) : null,
+            h('p', { key: 'note', className: 'du-dialog-note' }, t('confirmBatchNote')),
+          ].filter(Boolean),
+          actions: [
+            cancelButton('cancel'),
+            h('button', {
+              key: 'confirm',
+              type: 'button',
+              className: 'du-btn du-btn--all du-btn--primary',
+              'data-dsh-update-assistant-dialog-action': 'confirm',
+              onClick: () => { void controller.confirmDialog() },
+            }, t('confirmUpdateAll')),
+          ],
+        })
+      }
+      if (dialog.kind === 'build-approval') {
+        const names = Array.isArray(dialog.names) ? dialog.names : []
+        return h(PluginDialog, {
+          kind: 'build-approval',
+          title: t('buildApprovalTitle'),
+          t,
+          onClose: controller.cancelDialog,
+          content: [
+            h('p', { key: 'body', className: 'du-dialog-text' }, t('buildApprovalBody', { name: dialog.name, version: dialog.version })),
+            h('ul', { key: 'list', className: 'du-dialog-list', 'aria-label': t('buildApprovalListAria') }, names.map(name =>
+              h('li', { key: name }, h('code', null, name)))),
+            h('p', { key: 'consequence', className: 'du-dialog-text' }, t('buildApprovalConsequence')),
+            h('p', { key: 'caution', className: 'du-dialog-caution' }, t('buildApprovalCaution')),
+          ],
+          actions: [
+            cancelButton('cancel'),
+            h('button', {
+              key: 'approve',
+              type: 'button',
+              className: 'du-btn du-btn--all du-btn--primary',
+              'data-dsh-update-assistant-dialog-action': 'approve-builds',
+              onClick: () => { void controller.approveAndRetry() },
+            }, t('approveBuildsAndRetry')),
+          ],
+        })
+      }
+      return null
+    }
+
     function UpdateAssistantOverlay({ t, controller, store }) {
       const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
       return h(React.Fragment, null,
         h('style', { 'data-dsh-update-assistant-style': '' }, STYLE),
         state.notice ? h(Toast, { key: state.notice.id, notice: state.notice, t, controller }) : null,
+        state.dialog ? h(DialogView, { dialog: state.dialog, t, controller }) : null,
       )
     }
 
