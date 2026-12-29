@@ -1,0 +1,62 @@
+{
+  "name": "dsh-plugin-update-assistant",
+  "version": "1.0.0",
+  "description": "Checks installed DSH plugins for updates at startup, notifies how many are updatable, and adds per-plugin Update and Update all buttons to the Plugins page.",
+  "type": "module",
+  "license": "MIT",
+  "author": "dsh-plugin-update-assistant contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Glasscomet/dsh-plugin-update-assistant.git"
+  },
+  "homepage": "https://github.com/Glasscomet/dsh-plugin-update-assistant#readme",
+  "bugs": {
+    "url": "https://github.com/Glasscomet/dsh-plugin-update-assistant/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "plugin-manager",
+    "plugin-update",
+    "auto-update"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "docs/screenshots/*.png"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  }
+}

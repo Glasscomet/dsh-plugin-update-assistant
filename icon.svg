@@ -1,0 +1,16 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dshPluginUpdateAssistantRing" x1="7" y1="7" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="dshPluginUpdateAssistantArrow" x1="18" y1="12" x2="18" y2="25" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5A6"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <path d="M29.2 15.1A11.6 11.6 0 1 0 29.8 20.4" stroke="url(#dshPluginUpdateAssistantRing)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M29.8 8.9V15H23.7" stroke="#2F78E8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 12.4V23.6" stroke="url(#dshPluginUpdateAssistantArrow)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M13.3 19.2L18 23.9L22.7 19.2" stroke="url(#dshPluginUpdateAssistantArrow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
